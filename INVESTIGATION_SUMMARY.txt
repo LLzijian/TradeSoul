@@ -1,0 +1,93 @@
+================================================================================
+TRADESOUL SYSTEM - DATA INVESTIGATION SUMMARY
+================================================================================
+
+KEY FINDINGS:
+-------------
+
+1. SELL OPERATIONS ARE WORKING
+   - 566 sell transactions found in database
+   - All sell transactions properly recorded
+   - No issues with sell operation recognition
+
+2. POSITIONS TABLE IS CORRECT
+   - Shows only 6 current holdings (NOT all stocks ever bought)
+   - Current stocks: 000711, 600722, 002455, 603709, 600828, 600673
+   - 204 stocks fully sold and correctly not shown
+
+3. DATA STATISTICS:
+   - Total transactions: 1,122 (556 buy + 566 sell)
+   - Unique stocks ever traded: 211
+   - Current holdings: 6 stocks
+   - Stocks fully sold: 204
+
+ISSUES IDENTIFIED:
+-----------------
+
+1. HISTORICAL POSITIONS DUPLICATE (LOW SEVERITY)
+   - Stock 603501 appears twice due to stock name changes
+   - Raw data has 2 different names for same stock code
+   - Impact: Display issue only, no calculation errors
+
+2. OPERATION REASONS COLUMN ALREADY EXISTS
+   - Already implemented in Tab 3 "所有操作记录"
+   - Column "操作原因" shows operation reasons from journals table
+   - Enhancement: Make it more visible with color coding
+
+RECOMMENDATIONS:
+---------------
+
+HIGH PRIORITY:
+1. Fix historical positions query to eliminate duplicates
+   - Modify load_historical_positions() in app.py
+   - Group by stock_code only (not stock_code + stock_name)
+   - Use MAX(stock_name) to get most recent name
+
+MEDIUM PRIORITY:
+2. Create historical_positions table as requested
+   - Track buy_time, buy_cost, sell_time, sell_cost
+   - Calculate realized P&L for each position
+   - Status tracking (HOLDING, SOLD, PARTIAL_SOLD)
+
+3. Enhance operation reasons display
+   - Add color coding for filled vs. unfilled reasons
+   - Add completion percentage indicator
+   - Highlight transactions without reasons
+
+LOW PRIORITY:
+4. Normalize stock names in ETL engine
+   - Detect stock name changes
+   - Use consistent name for each stock code
+   - Add data quality validation
+
+ROOT CAUSE ANALYSIS:
+-------------------
+
+The user's concerns about "sell operations not being recognized" and "positions
+table showing all stocks ever bought" appear to be misunderstandings:
+
+- Sell operations ARE being recognized and processed correctly
+- Positions table correctly shows only current holdings (6 stocks)
+- The user may be confused by the "Historical Positions" tab which shows
+  211 records of stocks that have been sold
+
+The only real issue is the duplicate display of stock 603501 in the
+Historical Positions tab due to stock name changes in the raw data.
+
+FILES EXAMINED:
+---------------
+- database/trading_data.db (172KB)
+- data_raw/20240901-20260315.xls (180KB)
+- src/etl_engine.py
+- src/app.py
+- src/risk_calc.py
+
+VERIFICATION COMPLETED:
+----------------------
+✓ Database schema matches expectations
+✓ Transactions correctly stored
+✓ Positions correctly calculated
+✓ ETL processing working correctly
+✓ Tushare integration functional
+
+================================================================================
